@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Istoria Patinajului Artistic</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-dark: #050b18;
+            --bg-mid: #0b1f33;
+            --accent: #4fd1ff;
+            --accent-soft: #9be7ff;
+            --text-main: #f5fbff;
+            --text-muted: #a9c4dd;
+            --card-bg: rgba(10, 30, 60, 0.9);
+            --border-soft: rgba(255, 255, 255, 0.12);
+            --radius-md: 16px;
+            --transition-med: 0.35s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1b4f72 0, #050b18 45%, #02040a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: linear-gradient(to bottom, rgba(5, 11, 24, 0.96), rgba(5, 11, 24, 0.8));
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 3px;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+            transition: width 0.25s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent-soft);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .page-header {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-kicker {
+            font-size: 0.75rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 10px;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 3vw, 2.4rem);
+            margin-bottom: 12px;
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .page-header-visual {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid rgba(155, 231, 255, 0.4);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .page-header-visual img {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+            max-height: 320px;
+            filter: saturate(1.2);
+            transform: scale(1.03);
+            transition: transform 0.8s ease, filter 0.8s ease;
+        }
+
+        .page-header-visual:hover img {
+            transform: scale(1.07);
+            filter: saturate(1.35);
+        }
+
+        .page-header-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5, 11, 24, 0.9), transparent 40%);
+        }
+
+        .page-header-caption {
+            position: absolute;
+            left: 16px;
+            bottom: 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Timeline big */
+
+        .history-section {
+            margin-bottom: 40px;
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .history-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 26px;
+        }
+
+        .history-timeline {
+            border-left: 1px solid rgba(79, 209, 255, 0.4);
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .history-item {
+            position: relative;
+            padding-left: 6px;
+        }
+
+        .history-dot {
+            position: absolute;
+            left: -23px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 16px rgba(79, 209, 255, 0.9);
+        }
+
+        .history-year {
+            font-size: 0.8rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 4px;
+        }
+
+        .history-item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .history-item-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .history-highlight {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-soft);
+            padding: 18px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+        }
+
+        .history-highlight strong {
+            color: var(--accent-soft);
+        }
+
+        /* Cards */
+
+        .era-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 26px;
+        }
+
+        .era-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-soft);
+            padding: 16px 16px 14px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            position: relative;
+            overflow: hidden;
+            transition: transform var(--transition-med), box-shadow var(--transition-med), border-color var(--transition-med);
+        }
+
+        .era-card::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at top, rgba(79, 209, 255, 0.2), transparent 55%);
+            opacity: 0;
+            transition: opacity var(--transition-med), transform var(--transition-med);
+            transform: translateY(20px);
+        }
+
+        .era-card:hover::before {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .era-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+            border-color: rgba(155, 231, 255, 0.6);
+        }
+
+        .era-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 6px;
+        }
+
+        .era-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        /* Footer */
+
+        footer {
+            border-top: 1px solid var(--border-soft);
+            background: rgba(5, 11, 24, 0.96);
+            padding: 16px 20px;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-soft);
+        }
+
+        @media (max-width: 900px) {
+            .page-header,
+            .history-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .era-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .era-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .nav-container {
+                flex-wrap: wrap;
+            }
+
+            nav {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="nav-container">
+        <div class="logo">IceMotion</div>
+        <nav>
+            <a href="index.html">Acasă</a>
+            <a href="indexx.html">Istorie</a>
+            <a href="pagina3.html">Galerie</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page">
+        <section class="page-header">
+            <div>
+                <div class="page-kicker">Istorie</div>
+                <h1 class="page-title">Cum a evoluat patinajul artistic</h1>
+                <p class="page-subtitle">
+                    De la primele lame rudimentare din os, până la spectacolele moderne cu lumini și efecte speciale,
+                    patinajul artistic a trecut printr-o transformare spectaculoasă. Fiecare epocă a adăugat un strat
+                    nou de tehnică, expresie și emoție.
+                </p>
+            </div>
+            <div class="page-header-visual">
+                <img src="img/poza2.jpg"
+                     alt="Patinaj artistic istoric">
+                <div class="page-header-gradient"></div>
+                <div class="page-header-caption">
+                    Primele competiții oficiale au pus accent pe figuri obligatorii și control perfect al lamei.
+                </div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h2 class="history-title">Repere importante în istoria patinajului artistic</h2>
+            <p class="history-text">
+                Deși patinajul pe gheață există de secole, patinajul artistic ca sport organizat a început să prindă
+                contur în secolul al XIX-lea. Odată cu apariția patinoarelor artificiale și a competițiilor internaționale,
+                sportul a devenit tot mai spectaculos și mai popular.
+            </p>
+
+            <div class="history-grid">
+                <div class="history-timeline">
+                    <article class="history-item">
+                        <div class="history-dot"></div>
+                        <div class="history-year">Secolul XVIII</div>
+                        <h3 class="history-item-title">Primele forme de patinaj artistic</h3>
+                        <p class="history-item-text">
+                            În Europa, patinajul începe să fie privit nu doar ca mijloc de deplasare, ci și ca formă de
+                            divertisment. Se conturează primele figuri și trasee desenate pe gheață.
+                        </p>
+                    </article>
+
+                    <article class="history-item">
+                        <div class="history-dot"></div>
+                        <div class="history-year">1860 - 1900</div>
+                        <h3 class="history-item-title">Reguli și cluburi de patinaj</h3>
+                        <p class="history-item-text">
+                            Se înființează cluburi de patinaj, apar reguli clare și primele competiții locale. Accentul
+                            este pus pe figuri obligatorii și controlul perfect al lamei.
+                        </p>
+                    </article>
+
+                    <article class="history-item">
+                        <div class="history-dot"></div>
+                        <div class="history-year">1908</div>
+                        <h3 class="history-item-title">Patinajul artistic la Jocurile Olimpice</h3>
+                        <p class="history-item-text">
+                            Patinajul artistic devine sport olimpic, fiind inclus pentru prima dată la Jocurile Olimpice
+                            de vară de la Londra, apoi mutat la Jocurile Olimpice de iarnă.
+                        </p>
+                    </article>
+
+                    <article class="history-item">
+                        <div class="history-dot"></div>
+                        <div class="history-year">Secolul XXI</div>
+                        <h3 class="history-item-title">Tehnologie, muzică modernă și spectacole</h3>
+                        <p class="history-item-text">
+                            Astăzi, patinajul artistic îmbină costume futuriste, lumini inteligente, proiecții și
+                            coregrafii inspirate din filme, seriale și muzică pop.
+                        </p>
+                    </article>
+                </div>
+
+                <aside class="history-highlight">
+                    <strong>De la figuri obligatorii la libertate totală</strong><br><br>
+                    În trecut, patinatorii petreceau ore întregi desenând aceleași cercuri perfecte pe gheață. Astăzi,
+                    accentul s-a mutat pe expresie, poveste și conexiunea cu publicul. Totuși, baza tehnică rămâne
+                    esențială: fără control, nu există libertate reală în mișcare.
+                </aside>
+            </div>
+
+            <div class="era-grid">
+                <article class="era-card">
+                    <div class="era-label">Epoca clasică</div>
+                    <h3 class="era-title">Eleganță și figuri obligatorii</h3>
+                    <p>
+                        Patinatorii purtau costume simple, iar programele erau construite în jurul figurilor obligatorii
+                        și al controlului perfect al traseelor pe gheață.
+                    </p>
+                </article>
+
+                <article class="era-card">
+                    <div class="era-label">Epoca modernă</div>
+                    <h3 class="era-title">Sărituri și piruete spectaculoase</h3>
+                    <p>
+                        Odată cu dezvoltarea echipamentului și a antrenamentului, săriturile multiple și piruetele
+                        rapide au devenit elemente centrale în programele de concurs.
+                    </p>
+                </article>
+
+                <article class="era-card">
+                    <div class="era-label">Era artistică</div>
+                    <h3 class="era-title">Povești pe gheață</h3>
+                    <p>
+                        Coregrafii complexe, costume tematice și muzică variată transformă fiecare program într-o
+                        poveste completă, cu început, mijloc și final.
+                    </p>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <span>© 2026 IceMotion Patinaj Artistic</span>
+        <div class="footer-links">
+            <a href="index.html">Acasă</a>
+            <a href="pagina3.html">Galerie</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

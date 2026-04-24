@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Galerie Patinaj Artistic</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-dark: #050b18;
+            --accent: #4fd1ff;
+            --accent-soft: #9be7ff;
+            --text-main: #f5fbff;
+            --text-muted: #a9c4dd;
+            --border-soft: rgba(255, 255, 255, 0.12);
+            --card-bg: rgba(10, 30, 60, 0.9);
+            --radius-md: 16px;
+            --transition-med: 0.35s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1b4f72 0, #050b18 45%, #02040a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: linear-gradient(to bottom, rgba(5, 11, 24, 0.96), rgba(5, 11, 24, 0.8));
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            position: relative;
+            padding-bottom: 3px;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+            transition: width 0.25s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent-soft);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .page-kicker {
+            font-size: 0.75rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 3vw, 2.4rem);
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 520px;
+        }
+
+        /* Filters */
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0 26px;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(155, 231, 255, 0.6);
+            background: rgba(5, 15, 30, 0.8);
+            color: var(--accent-soft);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background var(--transition-med), transform var(--transition-med), box-shadow var(--transition-med);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+            color: #02101f;
+            box-shadow: 0 12px 26px rgba(79, 209, 255, 0.6);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Gallery */
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+            cursor: pointer;
+            transition: transform var(--transition-med), box-shadow var(--transition-med), border-color var(--transition-med);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+            max-height: 260px;
+            filter: saturate(1.2) contrast(1.05);
+            transform: scale(1.03);
+            transition: transform 0.8s ease, filter 0.8s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            border-color: rgba(155, 231, 255, 0.7);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+            filter: saturate(1.4) contrast(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5, 11, 24, 0.95), transparent 45%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 14px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        .gallery-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 4px;
+        }
+
+        .gallery-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .gallery-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(5, 15, 30, 0.9);
+            border: 1px solid rgba(155, 231, 255, 0.6);
+            font-size: 0.75rem;
+            color: var(--accent-soft);
+        }
+
+        /* Lightbox */
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .lightbox-inner {
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            background: rgba(5, 11, 24, 0.98);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(155, 231, 255, 0.6);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        }
+
+        .lightbox-img {
+            background: #000;
+        }
+
+        .lightbox-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lightbox-info {
+            padding: 18px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .lightbox-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .lightbox-meta {
+            font-size: 0.8rem;
+            color: var(--accent-soft);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 1.4rem;
+            color: var(--accent-soft);
+            cursor: pointer;
+        }
+
+        /* Footer */
+
+        footer {
+            border-top: 1px solid var(--border-soft);
+            background: rgba(5, 11, 24, 0.96);
+            padding: 16px 20px;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 14px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-soft);
+        }
+
+        @media (max-width: 900px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .lightbox-inner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .lightbox-img {
+                max-height: 50vh;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .gallery-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .nav-container {
+                flex-wrap: wrap;
+            }
+
+            nav {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="nav-container">
+        <div class="logo">IceMotion</div>
+        <nav>
+            <a href="index.html">Acasă</a>
+            <a href="indexx.html">Istorie</a>
+            <a href="pagina3.html">Galerie</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page">
+        <section class="page-header">
+            <div class="page-kicker">Galerie</div>
+            <h1 class="page-title">Momente surprinse pe gheață</h1>
+            <p class="page-subtitle">
+                O colecție de imagini cu antrenamente, spectacole și momente de bucurie pură pe gheață. Alege categoria
+                care te interesează și descoperă atmosfera rece, dar plină de energie a patinoarului.
+            </p>
+        </section>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Toate</button>
+            <button class="filter-btn" data-filter="antrenament">Antrenament</button>
+            <button class="filter-btn" data-filter="spectacol">Spectacol</button>
+            <button class="filter-btn" data-filter="detalii">Detalii & close-up</button>
+        </div>
+
+        <div class="gallery-grid">
+            <article class="gallery-item" data-category="spectacol">
+                <img src="img/poza6.jpg"
+                     alt="Spectacol pe gheață">
+                <div class="gallery-tag">Spectacol</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Program liber</div>
+                    <div class="gallery-title">Coregrafie pe muzică clasică modernă</div>
+                </div>
+            </article>
+
+            <article class="gallery-item" data-category="antrenament">
+                <img src="img/poza4.jpg"
+                     alt="Antrenament patinaj">
+                <div class="gallery-tag">Antrenament</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Tehnică</div>
+                    <div class="gallery-title">Exerciții de echilibru și control</div>
+                </div>
+            </article>
+
+            <article class="gallery-item" data-category="detalii">
+                <img src="img/poza5.jpg"
+                     alt="Detaliu patine">
+                <div class="gallery-tag">Detalii</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Detalii</div>
+                    <div class="gallery-title">Lame, reflexii și texturi de gheață</div>
+                </div>
+            </article>
+
+            <article class="gallery-item" data-category="spectacol">
+                <img src="img/poza3.jpg"
+                     alt="Spectacol duo">
+                <div class="gallery-tag">Spectacol</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Perechi</div>
+                    <div class="gallery-title">Ridicări și sincron perfect</div>
+                </div>
+            </article>
+
+            <article class="gallery-item" data-category="antrenament">
+                <img src="img/poza7.jpg"
+                     alt="Antrenament sărituri">
+                <div class="gallery-tag">Antrenament</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Sărituri</div>
+                    <div class="gallery-title">Repetiții pentru sărituri multiple</div>
+                </div>
+            </article>
+
+            <article class="gallery-item" data-category="detalii">
+                <img src="img/poza8.jpg"
+                     alt="Detaliu costum">
+                <div class="gallery-tag">Detalii</div>
+                <div class="gallery-overlay">
+                    <div class="gallery-label">Costume</div>
+                    <div class="gallery-title">Texturi, culori reci și strălucire</div>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+
+<div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+        <div class="lightbox-img">
+            <img id="lightbox-img" src="" alt="">
+        </div>
+        <div class="lightbox-info">
+            <div class="lightbox-title" id="lightbox-title"></div>
+            <div class="lightbox-meta" id="lightbox-meta"></div>
+            <p>
+                Imagine surprinsă în cadrul unui antrenament sau spectacol de patinaj artistic. Atmosferă rece, lumini
+                moderne și mișcare fluidă pe gheață.
+            </p>
+        </div>
+        <div class="lightbox-close" id="lightbox-close">&times;</div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <span>© 2026 IceMotion Patinaj Artistic</span>
+        <div class="footer-links">
+            <a href="index.html">Acasă</a>
+            <a href="indexx.html">Istorie</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const galleryItems = document.querySelectorAll(".gallery-item");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxTitle = document.getElementById("lightbox-title");
+    const lightboxMeta = document.getElementById("lightbox-meta");
+    const lightboxClose = document.getElementById("lightbox-close");
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            filterButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const filter = btn.getAttribute("data-filter");
+
+            galleryItems.forEach(item => {
+                const category = item.getAttribute("data-category");
+                if (filter === "all" || category === filter) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        });
+    });
+
+    galleryItems.forEach(item => {
+        item.addEventListener("click", () => {
+            const img = item.querySelector("img");
+            const title = item.querySelector(".gallery-title")?.textContent || "";
+            const label = item.querySelector(".gallery-label")?.textContent || "";
+            lightboxImg.src = img.src;
+            lightboxTitle.textContent = title;
+            lightboxMeta.textContent = label;
+            lightbox.style.display = "flex";
+        });
+    });
+
+    lightboxClose.addEventListener("click", () => {
+        lightbox.style.display = "none";
+    });
+
+    lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) {
+            lightbox.style.display = "none";
+        }
+    });
+</script>
+</body>
+</html>
